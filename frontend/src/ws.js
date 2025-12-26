@@ -1,5 +1,7 @@
-import {io} from 'socket.io-client'
+import { io } from 'socket.io-client';
 
-export function connectWS(){
-    return io('http://localhost:4600');
-}
+export const connectWS = () => {
+  return io('https://private-realtime-chat-app.onrender.com', {
+    transports: ['websocket'],
+  });
+};
