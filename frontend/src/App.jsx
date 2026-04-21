@@ -6,7 +6,6 @@ export default function App() {
   const typingTimer = useRef(null);
   const bottomRef = useRef(null);
 
-  /* ---------- GLOBAL STATE ---------- */
   const [step, setStep] = useState('auth'); // auth | chat
   const [userName, setUserName] = useState('');
   const [roomId, setRoomId] = useState('');
@@ -14,15 +13,13 @@ export default function App() {
   const [isOwner, setIsOwner] = useState(false);
   const [error, setError] = useState('');
 
-  /* ---------- CHAT STATE ---------- */
   const [messages, setMessages] = useState([]);
   const [users, setUsers] = useState([]);
   const [text, setText] = useState('');
   const [typers, setTypers] = useState([]);
 
-  /* ---------- SOCKET ---------- */
   useEffect(() => {
-    socket.current = connectWS();
+    socket.current = connectWS(); // connection established
 
     socket.current.on('chatMessage', (msg) => {
       setMessages((m) => [...m, msg]);
@@ -64,7 +61,6 @@ export default function App() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  /* ---------- HELPERS ---------- */
   const formatTime = (ts) => {
     const d = new Date(ts);
     return `${d.getHours().toString().padStart(2, '0')}:${d
@@ -96,7 +92,6 @@ export default function App() {
     setIsOwner(false);
   };
 
-  /* ---------- ACTIONS ---------- */
   const createRoom = () => {
     if (!validate()) return;
     socket.current.emit('createRoom', {
@@ -130,7 +125,9 @@ export default function App() {
       userName,
     });
 
-    setText('');
+    socket.current.on('joinSuccess', () => {
+    setStep('chat');
+    });
   };
 
   const handleTyping = (value) => {
@@ -150,11 +147,8 @@ export default function App() {
     }, 800);
   };
 
-  /* ---------- UI ---------- */
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-100 to-emerald-300 flex items-center justify-center p-4 font-sans">
-
-      {/* ---------- AUTH ---------- */}
       {step === 'auth' && (
         <div className="bg-white p-6 rounded-2xl shadow-xl w-full max-w-md space-y-4">
           <h1 className="text-xl font-bold text-center">
@@ -196,11 +190,8 @@ export default function App() {
         </div>
       )}
 
-      {/* ---------- CHAT ---------- */}
       {step === 'chat' && (
         <div className="w-full max-w-5xl h-[90vh] bg-white rounded-3xl shadow-2xl flex overflow-hidden">
-
-          {/* USERS */}
           <aside className="w-64 bg-gray-50 border-r p-4">
             <h2 className="font-semibold mb-2">Users</h2>
             {users.map((u) => (
@@ -219,10 +210,8 @@ export default function App() {
             )}
           </aside>
 
-          {/* CHAT */}
           <div className="flex-1 flex flex-col">
 
-            {/* HEADER */}
             <header className="p-4 border-b">
               <h2 className="font-semibold">Room: {roomId}</h2>
               {typers.length > 0 && (
@@ -232,7 +221,6 @@ export default function App() {
               )}
             </header>
 
-            {/* MESSAGES */}
             <div className="flex-1 p-4 bg-gray-100 overflow-y-auto space-y-3">
               {messages.map((m, i) =>
                 m.system ? (
@@ -262,7 +250,6 @@ export default function App() {
               <div ref={bottomRef} />
             </div>
 
-            {/* INPUT */}
             <div className="p-4 border-t flex gap-2">
               <input
                 value={text}
@@ -278,8 +265,6 @@ export default function App() {
           </div>
         </div>
       )}
-
-      {/* ---------- STYLES ---------- */}
       <style>{`
         .input {
           width: 100%;
